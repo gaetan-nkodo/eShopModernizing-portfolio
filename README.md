@@ -40,6 +40,14 @@ puis migrer vers une version moderne de .NET.
 
 Périmètre fermé : Docker, cloud et CI/CD sont hors périmètre.
 
-## Journal des décisions
+## Versions relevées (état de départ)
 
-(à compléter au fil des étapes)
+| Projet | Cible | Points clés |
+|---|---|---|
+| eShopLegacy.Utilities | .NET Framework 4.8 | Projet classique, sans paquet NuGet |
+| src/eShopLegacyMVC | .NET Framework 4.8 | MVC 5, Web API 2, EF 6, Autofac |
+| eShopPorted | net48 (projet SDK) | ASP.NET Core 2.2.0, EF Core 2.2.6, Autofac 4.9.1 |
+
+Aucun projet de tests n'existe dans le dépôt d'origine.
+
+## Journal des décisions
