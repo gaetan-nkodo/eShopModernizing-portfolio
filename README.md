@@ -23,12 +23,13 @@ puis migrer vers une version moderne de .NET.
 - Solution compilée sans avertissement dans Visual Studio (Générer > Générer la solution).
 - Legacy et porté : catalogue affiché, CRUD fonctionnel.
 - Porté : le tableau du catalogue s'affiche avec `@await Html.PartialAsync("CatalogTable", Model.Data)`.
+- Affichage vérifié sur plusieurs tailles d'écran, legacy et porté, après correction de
+  `.esh-header-title` (`font-size: clamp(2rem, 4vw, 4rem)`). Un rechargement forcé
+  du navigateur (Ctrl+F5) est nécessaire pour voir un CSS modifié.
 
 ## Limites connues
 
 - L'upload d'image n'est pas offert par conception (« Uploading images not allowed for this version »).
-- Affichage du porté sur très grand écran : correction en cours (Bootstrap 4 chargé
-  dans le porté, classes héritées de Bootstrap 3 dans le layout).
 
 ## Prochaines étapes
 
