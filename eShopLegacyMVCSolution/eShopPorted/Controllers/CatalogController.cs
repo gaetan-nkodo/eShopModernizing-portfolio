@@ -23,6 +23,10 @@ namespace eShopPorted.Controllers
         public ActionResult Index(int pageSize = 10, int pageIndex = 0)
         {
             _log.Info($"Now loading... /Catalog/Index?pageSize={pageSize}&pageIndex={pageIndex}");
+            if (pageSize < 1 || pageIndex < 0)
+            {
+                return BadRequest();
+            }
             var paginatedItems = service.GetCatalogItemsPaginated(pageSize, pageIndex);
             ChangeUriPlaceholder(paginatedItems.Data);
             return View(paginatedItems);
@@ -58,21 +62,21 @@ namespace eShopPorted.Controllers
         // POST: Catalog/Create
         // To protect from overposting attacks, please enable the specific properties you want to bind to, for 
         // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
-[HttpPost]
-[ValidateAntiForgeryToken]
-public ActionResult Create([Bind("Id,Name,Description,Price,PictureFileName,CatalogTypeId,CatalogBrandId,AvailableStock,RestockThreshold,MaxStockThreshold,OnReorder")] CatalogItem catalogItem)
-{
-            _log.Info($"Now processing... /Catalog/Create?catalogItemName={catalogItem.Name}");
-            if (ModelState.IsValid)
-            {
-                service.CreateCatalogItem(catalogItem);
-                return RedirectToAction("Index");
-            }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Create([Bind("Id,Name,Description,Price,PictureFileName,CatalogTypeId,CatalogBrandId,AvailableStock,RestockThreshold,MaxStockThreshold,OnReorder")] CatalogItem catalogItem)
+        {
+                    _log.Info($"Now processing... /Catalog/Create?catalogItemName={catalogItem.Name}");
+                    if (ModelState.IsValid)
+                    {
+                        service.CreateCatalogItem(catalogItem);
+                        return RedirectToAction("Index");
+                    }
 
-            ViewBag.CatalogBrandId = new SelectList(service.GetCatalogBrands(), "Id", "Brand", catalogItem.CatalogBrandId);
-            ViewBag.CatalogTypeId = new SelectList(service.GetCatalogTypes(), "Id", "Type", catalogItem.CatalogTypeId);
-            return View(catalogItem);
-        }
+                    ViewBag.CatalogBrandId = new SelectList(service.GetCatalogBrands(), "Id", "Brand", catalogItem.CatalogBrandId);
+                    ViewBag.CatalogTypeId = new SelectList(service.GetCatalogTypes(), "Id", "Type", catalogItem.CatalogTypeId);
+                    return View(catalogItem);
+                }
 
         // GET: Catalog/Edit/5
         public ActionResult Edit(int? id)
@@ -136,7 +140,10 @@ public ActionResult Create([Bind("Id,Name,Description,Price,PictureFileName,Cata
         {
             _log.Info($"Now processing... /Catalog/DeleteConfirmed?id={id}");
             CatalogItem catalogItem = service.FindCatalogItem(id);
-            service.RemoveCatalogItem(catalogItem);
+            if (catalogItem != null)
+            {
+                service.RemoveCatalogItem(catalogItem);
+            }
             return RedirectToAction("Index");
         }
 

@@ -131,5 +131,14 @@ namespace eShopPorted.Tests
         {
             Assert.IsType<RedirectToActionResult>(controller.DeleteConfirmed(int.MaxValue));
         }
+
+        [Theory]
+        [InlineData(0, 0)]
+        [InlineData(-1, 0)]
+        [InlineData(10, -1)]
+        public void Index_with_invalid_paging_returns_BadRequest(int pageSize, int pageIndex)
+        {
+            Assert.IsType<BadRequestResult>(controller.Index(pageSize, pageIndex));
+        }
     }
 }
