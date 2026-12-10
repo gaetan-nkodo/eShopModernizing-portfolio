@@ -65,4 +65,18 @@ implémentations (mock et EF Core avec SQLite en mémoire).
 Autres observations non testées : `Name` limité à 50 caractères en base mais non validé dans
 le formulaire ; `PictureFileName` stocké mais non utilisé pour construire `PictureUri`.
 
+## Comment fonctionne le catalogue (eShopPorted)
+
+Requête HTTP → `CatalogController` → `ICatalogService` → source de données → vue.
+
+- `CatalogController` : reçoit la requête, appelle le service, renvoie vue, redirection,
+  400 ou 404. Il construit `PictureUri` (`/Pics/{Id}.png`).
+- `ICatalogService` : contrat (lecture paginée, recherche, création, modification, suppression).
+  Deux implémentations choisies par `ApplicationModule` (Autofac) selon `UseMockData` :
+  `CatalogServiceMock` (liste en mémoire, instance unique) et `CatalogService` (EF Core,
+  une instance par requête).
+- Les données de départ viennent de `PreconfiguredData`, aussi utilisées par `HasData` (EF).
+- `PaginatedItemsViewModel` transporte la page vers la vue.
+- Réglage actuel : `UseMockData = true` dans `appsettings.json`.
+
 ## Journal des décisions
