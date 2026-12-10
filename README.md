@@ -50,4 +50,19 @@ Périmètre fermé : Docker, cloud et CI/CD sont hors périmètre.
 
 Aucun projet de tests n'existe dans le dépôt d'origine.
 
+## Constats de caractérisation (tests `eShopPorted.Tests`)
+
+L'application tourne par défaut avec `UseMockData = true` : le service EF (`CatalogService`)
+n'est pas exercé en usage normal. Les tests exécutent un même contrat sur les deux
+implémentations (mock et EF Core avec SQLite en mémoire).
+
+| Constat | Mock | EF Core |
+|---|---|---|
+| `FindCatalogItem` charge marque et type | Non (seulement après une pagination) | Oui |
+| `RemoveCatalogItem(null)` | Ignoré | `ArgumentNullException` |
+| `PaginatedItemsViewModel` avec `pageSize = 0` | `DivideByZeroException` (ViewModel commun) | idem |
+
+Autres observations non testées : `Name` limité à 50 caractères en base mais non validé dans
+le formulaire ; `PictureFileName` stocké mais non utilisé pour construire `PictureUri`.
+
 ## Journal des décisions
