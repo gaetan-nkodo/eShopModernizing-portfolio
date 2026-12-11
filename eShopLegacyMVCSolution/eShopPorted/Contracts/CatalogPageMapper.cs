@@ -1,4 +1,6 @@
-﻿using System;
+﻿#nullable enable
+
+using System;
 using eShopPorted.Models;
 using eShopPorted.Services;
 
@@ -14,7 +16,7 @@ public static class CatalogPageMapper
                 i.Name,
                 i.Description,
                 i.Price,
-                i.PictureUri,
+                BuildPictureUri(i.PictureFileName),
                 i.CatalogTypeId,
                 i.CatalogBrandId,
                 i.AvailableStock))
@@ -25,5 +27,14 @@ public static class CatalogPageMapper
             : null;
 
         return new CatalogPageDto(items, nextCursor);
+    }
+
+    private static string BuildPictureUri(string? pictureFileName)
+    {
+        var fileName = string.IsNullOrWhiteSpace(pictureFileName)
+            ? CatalogItem.DefaultPictureName
+            : pictureFileName;
+
+        return $"/Pics/{Uri.EscapeDataString(fileName)}";
     }
 }

@@ -59,7 +59,22 @@ public class CatalogPageMapperTests
         var dto = CatalogPageMapper.ToDto(new KeysetPage<CatalogItem>([item], hasMore: false));
 
         var expected = new CatalogItemDto(
-            7, "Roslyn Red Sheet", "Sheet", 12.5m, "http://localhost/pics/7", 2, 3, 100);
+            7, "Roslyn Red Sheet", "Sheet", 12.5m, "/Pics/7.png", 2, 3, 100);
         Assert.Equal(expected, Assert.Single(dto.Items));
+    }
+
+    [Theory]
+    [InlineData("3.png", "/Pics/3.png")]
+    [InlineData("dummy.png", "/Pics/dummy.png")]
+    [InlineData("a b.png", "/Pics/a%20b.png")]
+    [InlineData(null, "/Pics/dummy.png")]
+    [InlineData("  ", "/Pics/dummy.png")]
+    public void ToDto_builds_picture_uri_from_picture_file_name(string? fileName, string expected)
+    {
+        var item = new CatalogItem { Id = 3, Name = "x", PictureFileName = fileName! };
+
+        var dto = CatalogPageMapper.ToDto(new KeysetPage<CatalogItem>([item], hasMore: false));
+
+        Assert.Equal(expected, Assert.Single(dto.Items).PictureUri);
     }
 }
