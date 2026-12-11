@@ -1,10 +1,11 @@
-﻿using System;
-using System.Linq;
-using eShopPorted.Models;
+﻿using eShopPorted.Models;
 using eShopPorted.Models.Infrastructure;
 using eShopPorted.Services;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace eShopPorted.Tests
@@ -131,6 +132,67 @@ namespace eShopPorted.Tests
                 Assert.Equal(5, ids.Count);
                 Assert.Equal(ids.OrderBy(i => i).ToList(), ids);
                 Assert.True(page.HasMore);
+            }
+        }
+
+        [Fact]
+        public void Keyset_next_page_starts_strictly_after_the_given_id_without_overlap()
+        {
+            using (var service = CreateService())
+            {
+                var first = service.GetCatalogItemsAfter(null, 5);
+                var lastId = first.Items.Last().Id;
+
+                var second = service.GetCatalogItemsAfter(lastId, 5);
+
+                Assert.NotEmpty(second.Items);
+                Assert.All(second.Items, i => Assert.True(i.Id > lastId));
+                Assert.Empty(first.Items.Select(i => i.Id).Intersect(second.Items.Select(i => i.Id)));
+            }
+        }
+
+        [Fact]
+        public void Keyset_walking_all_pages_returns_every_item_exactly_once_in_order()
+        {
+            using (var service = CreateService())
+            {
+                var total = service.GetCatalogItemsPaginated(1, 0).TotalItems;
+                var seen = new List<int>();
+                int? cursor = null;
+
+                for (var guard = 0; guard < 1000; guard++)
+                {
+                    var page = service.GetCatalogItemsAfter(cursor, 4);
+                    seen.AddRange(page.Items.Select(i => i.Id));
+                    if (!page.HasMore)
+                    {
+                        break;
+                    }
+                    cursor = page.Items.Last().Id;
+                }
+
+                Assert.Equal(total, (long)seen.Count);
+                Assert.Equal(seen.Count, seen.Distinct().Count());
+                Assert.Equal(seen.OrderBy(i => i).ToList(), seen);
+            }
+        }
+
+        [Fact]
+        public void Keyset_last_page_reports_no_more_and_empty_after_the_last_id()
+        {
+            using (var service = CreateService())
+            {
+                var total = (int)service.GetCatalogItemsPaginated(1, 0).TotalItems;
+                var penultimateId = service.GetCatalogItemsPaginated(1, total - 2).Data.Single().Id;
+                var lastId = service.GetCatalogItemsPaginated(1, total - 1).Data.Single().Id;
+
+                var lastPage = service.GetCatalogItemsAfter(penultimateId, 1);
+                var afterEnd = service.GetCatalogItemsAfter(lastId, 5);
+
+                Assert.Equal(lastId, lastPage.Items.Single().Id);
+                Assert.False(lastPage.HasMore);
+                Assert.Empty(afterEnd.Items);
+                Assert.False(afterEnd.HasMore);
             }
         }
     }
