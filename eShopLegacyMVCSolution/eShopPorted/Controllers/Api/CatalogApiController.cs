@@ -11,9 +11,18 @@ namespace eShopPorted.Controllers;
 [Route("api/catalog")]
 public class CatalogApiController(ICatalogService service) : ControllerBase
 {
+    private const int MaxLimit = 100;
     [HttpGet]
     public ActionResult<CatalogPageDto> Get(string? cursor = null, int limit = 10)
     {
+        if (limit is < 1 or > MaxLimit)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Invalid limit",
+                detail: $"The limit must be between 1 and {MaxLimit}.");
+        }
+
         int? afterId = null;
 
         if (cursor is not null)

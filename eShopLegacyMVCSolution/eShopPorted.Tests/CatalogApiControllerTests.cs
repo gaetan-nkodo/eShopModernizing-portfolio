@@ -49,6 +49,31 @@ public class CatalogApiControllerTests
         Assert.Equal(StatusCodes.Status400BadRequest, problem.Status);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    [InlineData(101)]
+    public void Get_with_out_of_range_limit_returns_400_problem_details(int limit)
+    {
+        var result = controller.Get(cursor: null, limit: limit);
+
+        var objectResult = Assert.IsType<ObjectResult>(result.Result);
+        Assert.Equal(StatusCodes.Status400BadRequest, objectResult.StatusCode);
+        Assert.IsType<ProblemDetails>(objectResult.Value);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(100)]
+    public void Get_with_limit_on_the_boundaries_returns_200(int limit)
+    {
+        var result = controller.Get(cursor: null, limit: limit);
+
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        var page = Assert.IsType<CatalogPageDto>(ok.Value);
+        Assert.NotEmpty(page.Items);
+    }
+
     private CatalogPageDto GetPage(string? cursor, int limit)
     {
         var result = controller.Get(cursor, limit);
