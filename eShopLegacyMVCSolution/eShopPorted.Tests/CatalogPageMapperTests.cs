@@ -36,4 +36,30 @@ public class CatalogPageMapperTests
         Assert.Null(dto.NextCursor);
         Assert.Equal([1, 2], dto.Items.Select(i => i.Id));
     }
+
+    [Fact]
+    public void ToDto_maps_public_fields_of_item()
+    {
+        var item = new CatalogItem
+        {
+            Id = 7,
+            Name = "Roslyn Red Sheet",
+            Description = "Sheet",
+            Price = 12.5m,
+            PictureFileName = "7.png",
+            PictureUri = "http://localhost/pics/7",
+            CatalogTypeId = 2,
+            CatalogBrandId = 3,
+            AvailableStock = 100,
+            RestockThreshold = 10,
+            MaxStockThreshold = 200,
+            OnReorder = true
+        };
+
+        var dto = CatalogPageMapper.ToDto(new KeysetPage<CatalogItem>([item], hasMore: false));
+
+        var expected = new CatalogItemDto(
+            7, "Roslyn Red Sheet", "Sheet", 12.5m, "http://localhost/pics/7", 2, 3, 100);
+        Assert.Equal(expected, Assert.Single(dto.Items));
+    }
 }

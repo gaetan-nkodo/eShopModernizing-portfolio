@@ -9,7 +9,15 @@ public static class CatalogPageMapper
     public static CatalogPageDto ToDto(KeysetPage<CatalogItem> page)
     {
         var items = page.Items
-            .Select(i => new CatalogItemDto(i.Id))
+            .Select(i => new CatalogItemDto(
+                i.Id,
+                i.Name,
+                i.Description,
+                i.Price,
+                i.PictureUri,
+                i.CatalogTypeId,
+                i.CatalogBrandId,
+                i.AvailableStock))
             .ToList();
 
         var nextCursor = page.HasMore
