@@ -66,6 +66,28 @@ namespace eShopPorted.Services
             db.SaveChanges();
         }
 
+        public KeysetPage<CatalogItem> GetCatalogItemsAfter(int? afterId, int limit)
+        {
+            IQueryable<CatalogItem> query = db.CatalogItems
+                .AsNoTracking()
+                .Include(c => c.CatalogBrand)
+                .Include(c => c.CatalogType);
+
+            if (afterId.HasValue)
+            {
+                query = query.Where(c => c.Id > afterId.Value);
+            }
+
+            var window = query
+                .OrderBy(c => c.Id)
+                .Take(limit + 1)
+                .ToList();
+
+            var hasMore = window.Count > limit;
+
+            return new KeysetPage<CatalogItem>(window.Take(limit).ToList(), hasMore);
+        }
+
         public void Dispose()
         {
             db.Dispose();

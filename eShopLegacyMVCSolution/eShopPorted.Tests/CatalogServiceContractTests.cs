@@ -119,6 +119,20 @@ namespace eShopPorted.Tests
                 Assert.Null(service.FindCatalogItem(id));
             }
         }
+
+        [Fact]
+        public void Keyset_first_page_returns_limit_items_ordered_by_id_and_reports_more()
+        {
+            using (var service = CreateService())
+            {
+                var page = service.GetCatalogItemsAfter(null, 5);
+                var ids = page.Items.Select(i => i.Id).ToList();
+
+                Assert.Equal(5, ids.Count);
+                Assert.Equal(ids.OrderBy(i => i).ToList(), ids);
+                Assert.True(page.HasMore);
+            }
+        }
     }
 
     public class CatalogServiceMockContractTests : CatalogServiceContractTests
@@ -200,4 +214,5 @@ namespace eShopPorted.Tests
             connection.Dispose();
         }
     }
+
 }
