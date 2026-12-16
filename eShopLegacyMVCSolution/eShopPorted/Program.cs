@@ -33,3 +33,5 @@ app.UseRouting();
 app.MapControllerRoute(name: "default", pattern: "{controller=Catalog}/{action=Index}/{id?}");
 
 app.Run();
+
+public partial class Program { }
