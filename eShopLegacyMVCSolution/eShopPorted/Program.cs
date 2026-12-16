@@ -9,7 +9,10 @@ var builder = WebApplication.CreateBuilder(args);
 _ = AppInfo.StartTime;
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1;
+});
 
 bool useMockData = builder.Configuration.GetValue<bool>("UseMockData");
 if (!useMockData)

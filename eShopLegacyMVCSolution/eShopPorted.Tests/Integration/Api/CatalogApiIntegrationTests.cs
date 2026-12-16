@@ -108,4 +108,15 @@ public class CatalogApiIntegrationTests : IClassFixture<CatalogApiFactory>
         Assert.True(responses.TryGetProperty("400", out var badRequest));
         Assert.True(badRequest.GetProperty("content").TryGetProperty("application/problem+json", out _));
     }
+
+    [Fact]
+    public async Task OpenApi_document_is_version_3_1()
+    {
+        var response = await client.GetAsync("/openapi/v1.json");
+
+        response.EnsureSuccessStatusCode();
+        using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+        var version = doc.RootElement.GetProperty("openapi").GetString();
+        Assert.StartsWith("3.1", version);
+    }
 }
