@@ -22,7 +22,7 @@ puis migrer vers une version moderne de .NET.
 | `src/eShopLegacyMVC` | .NET Framework 4.8 | Application ASP.NET MVC 5 legacy (référence de comportement, inchangée) |
 | `eShopLegacy.Utilities` | netstandard2.0 | Bibliothèque partagée, utilisée par le legacy |
 | `eShopPorted` | net10.0 | Version portée vers ASP.NET Core, modernisée |
-| `eShopPorted.Tests` | net10.0 | Tests xUnit (37 tests) |
+| `eShopPorted.Tests` | net10.0 | Tests xUnit (unitaires et intégration) |
 
 Lancer l'application portée et les tests :
 
@@ -35,7 +35,7 @@ dotnet test eShopPorted.Tests
 ## État vérifié
 
 
-- 37 tests verts sur `net10.0`.
+- Tests verts (unitaires, intégration, Testcontainers) sur `net10.0`.
 - Legacy et porté : catalogue affiché, CRUD fonctionnel (porté vérifié à la main après la migration).
 - Porté : le tableau du catalogue s'affiche avec `@await Html.PartialAsync("CatalogTable", Model.Data)`.
 - Porté : `/api/files` renvoie la liste des marques en JSON ; `/Catalog/Index?pageSize=0`
@@ -49,7 +49,7 @@ dotnet test eShopPorted.Tests
 
 
 - L'upload d'image n'est pas offert par conception (« Uploading images not allowed for this version »).
-- Le chemin EF Core / SQL Server n'est testé que sur SQLite en mémoire, pas sur SQL Server.
+- La pagination par curseur est testée sur SQL Server (Testcontainers) ; les autres tests EF Core utilisent SQLite en mémoire.
 - `Name` est limité à 50 caractères en base mais n'est pas validé dans le formulaire.
 - `PictureFileName` est stocké mais n'est pas utilisé pour construire `PictureUri`.
 - `eShopLegacy.Utilities` utilise `BinaryFormatter` : il fonctionne sur .NET Framework mais
@@ -66,7 +66,7 @@ dotnet test eShopPorted.Tests
 5. Nettoyage des dépendances MVC 5 et de `BinaryFormatter` dans `eShopPorted`.
 6. Migration d'`eShopPorted` vers net10.0.
 
-Périmètre fermé : Docker, cloud et CI/CD sont hors périmètre.
+Périmètre : Testcontainers (Docker) et une CI GitHub Actions ont été ajoutés au bloc 1 ; le déploiement cloud relève du bloc 3.
 
 
 ## Versions
@@ -145,3 +145,9 @@ Requête HTTP → `CatalogController` → `ICatalogService` → source de donné
 - **Migration sur une branche.** `main` est resté fonctionnel pendant la migration.
 - **`Startup` remplacé par un `Program.cs` minimal.** `StartTime` est déplacé dans `AppInfo`
   et initialisé au démarrage : une propriété statique n'est initialisée qu'au premier accès.
+- **Pagination par curseur (keyset) plutôt que par décalage.** Pas de doublons ni de trous quand les données changent entre deux pages. Le gain de performance sera mesuré au bloc 2.
+- **OpenAPI 3.1 fixé explicitement.** Le contrat ne dépend pas de la version par défaut du paquet.
+- **Testcontainers avec une image SQL Server explicite.** Le constructeur sans paramètre de `MsSqlBuilder` est obsolète.
+- **Tests rangés en Unit et Integration.** Les tests d'intégration nécessitent Docker.
+- **CI sur `push` vers main et sur `pull_request`.** Une branche de travail seule ne lance rien ; une pull request en brouillon lance la CI avant la revue.
+- **Contrôle des secrets.** Les clés Azure trouvées par recherche dans l'historique appartiennent à l'historique d'upstream ; aucun commit propre n'en contient.
