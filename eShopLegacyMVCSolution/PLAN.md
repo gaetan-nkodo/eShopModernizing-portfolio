@@ -19,14 +19,14 @@ Règle d'or : ne présenter comme expérience que ce qui a été réellement fai
 4. Revue personne ressource : ligne de CV "action + résultat mesuré", README bilingue FR/EN, mots-clés des offres.
 5. Sortie : fusion dans main, publication, mise à jour du CV.
 
-## Bloc 1 - eShop .NET 10, version de référence  [EN COURS]
-Livrables : état Git propre, migration et README publiés, api/catalog documentée en OpenAPI 3.1, tests Testcontainers sur SQL Server, workflow GitHub Actions.
-Compétences : .NET 10, API REST documentée, tests, CI/CD.
-Fait : GET /api/catalog (pagination par clé, curseur Base64Url, limit 1-100, ProblemDetails RFC 9457), DTO et mapper, pictureUri, OpenAPI /openapi/v1.json (Development), docs/catalog-api.md, 81 tests (WebApplicationFactory). PR #1 fusionnée, main = 57ea634.
-Reste : Testcontainers SQL Server, workflow GitHub Actions et badge, vérifier cible .NET 10 et OpenAPI 3.1, README bilingue, ligne de CV.
+## Bloc 1 - eShop .NET 10, version de référence  [TERMINÉ ET PUBLIÉ]
+Livrables réalisés : état Git propre, migration vers net10.0, API GET /api/catalog (pagination par clé, curseur Base64Url, limit 1-100, ProblemDetails RFC 9457), DTO et mapper, OpenAPI 3.1 fixé explicitement, tests organisés en Unit et Integration, test de pagination sur SQL Server avec Testcontainers (image explicite), workflow GitHub Actions (push sur main et pull_request) avec badge, README bilingue FR/EN, journal technique dans eShopLegacyMVCSolution/docs/JOURNAL.fr.md, contrôle des secrets (aucun dans les commits propres ; les clés trouvées appartiennent à l'historique upstream).
+Publication : PR #1, #2 et #3 fusionnées, main = 19e65c8, CI verte sur main.
+Reporté avant les candidatures : page ADR en anglais avec schéma, évaluation de migration (dépendances à risque et traitement), ligne de CV "action + résultat mesuré", notions expliquées en FR puis EN.
 Notions : pagination keyset vs offset, curseur opaque, DTO et mapper, ProblemDetails, OpenAPI, WebApplicationFactory, Testcontainers, GitHub Actions, Conventional Commits.
+Note : le gain de performance de la pagination par clé n'est pas encore mesuré ; il le sera à l'atelier 6 du bloc 2.
 
-## Bloc 2 - SQL Server à grande échelle, version intensive  [À FAIRE]
+## Bloc 2 - SQL Server à grande échelle, version intensive  [EN COURS]
 Livrables : base de plus de 5 millions de lignes, diagnostic avec Query Store, pagination par clé, rapport RDL (SSRS/PBIRS), chargement SSIS, dossier docs/sql-tuning/ avec plans avant/après et lectures logiques mesurées.
 Réflexe de diagnostic : 1 Mesurer, 2 Comparer (Query Store), 3 Chercher la cause, 4 Corriger, 5 Prévenir, puis remesurer.
 Ateliers :
@@ -64,3 +64,5 @@ Joindre ce fichier et la sortie de : git status --short ; git branch --show-curr
 
 ## Journal
 - 2026-12-16 : bloc 1 partiel fusionné (PR #1, main = 57ea634).
+- 2026-12-16 : bloc 1 terminé et publié (PR #2 plan, PR #3 Testcontainers, OpenAPI 3.1, CI, README bilingue ; main = 19e65c8, CI verte).
+- 2026-12-16 : bloc 2 démarré.
