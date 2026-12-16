@@ -80,5 +80,20 @@ namespace eShopPorted.Services
             return items;
             ;
         }
+
+        public KeysetPage<CatalogItem> GetCatalogItemsAfter(int? afterId, int limit)
+        {
+            var items = ComposeCatalogItems(catalogItems);
+
+            var window = items
+                .Where(c => !afterId.HasValue || c.Id > afterId.Value)
+                .OrderBy(c => c.Id)
+                .Take(limit + 1)
+                .ToList();
+
+            var hasMore = window.Count > limit;
+
+            return new KeysetPage<CatalogItem>(window.Take(limit).ToList(), hasMore);
+        }
     }
 }
