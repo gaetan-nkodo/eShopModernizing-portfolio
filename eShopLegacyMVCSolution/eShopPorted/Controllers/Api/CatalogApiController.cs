@@ -12,6 +12,9 @@ namespace eShopPorted.Controllers;
 public class CatalogApiController(ICatalogService service) : ControllerBase
 {
     private const int MaxLimit = 100;
+
+    [ProducesResponseType<CatalogPageDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [HttpGet]
     public ActionResult<CatalogPageDto> Get(string? cursor = null, int limit = 10)
     {

@@ -9,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 _ = AppInfo.StartTime;
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddOpenApi();
 
 bool useMockData = builder.Configuration.GetValue<bool>("UseMockData");
 if (!useMockData)
@@ -30,6 +31,10 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 app.UseRouting();
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
 app.MapControllerRoute(name: "default", pattern: "{controller=Catalog}/{action=Index}/{id?}");
 
 app.Run();
