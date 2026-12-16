@@ -1,147 +1,63 @@
-# eShopModernizing – parcours de modernisation (portfolio)
+# eShopModernizing – portfolio
 
+[![CI](https://github.com/gaetan-nkodo/eShopModernizing-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/gaetan-nkodo/eShopModernizing-portfolio/actions/workflows/ci.yml)
 
-Projet personnel de modernisation d'une application .NET legacy, basé sur le dépôt
-[dotnet-architecture/eShopModernizing](https://github.com/dotnet-architecture/eShopModernizing)
-(licence MIT, voir `LICENSE`). Seule la solution `eShopLegacyMVCSolution` est reprise ici.
+[Français](#français) · [English](#english)
 
+## Français
 
-## Objectif
+Modernisation d'une application ASP.NET MVC 5 (.NET Framework 4.8) vers ASP.NET Core sur **.NET 10**, avec des tests comme filet de sécurité. Projet personnel basé sur [dotnet-architecture/eShopModernizing](https://github.com/dotnet-architecture/eShopModernizing) (licence MIT). Seule la solution `eShopLegacyMVCSolution` est reprise.
 
+### Ce que le projet démontre
 
-Démontrer, étape par étape et avec des preuves (code, tests, journal), une démarche de
-modernisation : comprendre le legacy, établir un filet de tests, refactoriser,
-puis migrer vers une version moderne de .NET.
+- Tests de caractérisation du legacy, puis migration vers net10.0.
+- Une API catalogue `GET /api/catalog` avec pagination par curseur (keyset), documentée en OpenAPI 3.1 : [documentation](eShopLegacyMVCSolution/docs/catalog-api.md).
+- Des tests unitaires et d'intégration, dont un test de pagination sur un vrai SQL Server via Testcontainers.
+- Une CI GitHub Actions qui compile et teste à chaque pull request.
 
-
-## Structure (`eShopLegacyMVCSolution/eShopLegacyMVC.sln`)
-
-
-| Projet | Cible actuelle | Rôle |
-|---|---|---|
-| `src/eShopLegacyMVC` | .NET Framework 4.8 | Application ASP.NET MVC 5 legacy (référence de comportement, inchangée) |
-| `eShopLegacy.Utilities` | netstandard2.0 | Bibliothèque partagée, utilisée par le legacy |
-| `eShopPorted` | net10.0 | Version portée vers ASP.NET Core, modernisée |
-| `eShopPorted.Tests` | net10.0 | Tests xUnit (37 tests) |
-
-Lancer l'application portée et les tests :
+### Lancer le projet
 
 ```powershell
+cd eShopLegacyMVCSolution
 dotnet run --project eShopPorted
 dotnet test eShopPorted.Tests
 ```
 
+Les tests d'intégration SQL Server nécessitent Docker.
 
-## État vérifié
+### Décisions techniques
 
+- **Pagination par curseur plutôt que par décalage :** pas de doublons ni de trous quand les données changent entre deux pages.
+- **Testcontainers plutôt que SQLite :** le comportement SQL Server réel est testé, pas une approximation.
+- **net10.0 plutôt que net8.0 :** .NET 8 est hors support depuis novembre 2026.
 
-- 37 tests verts sur `net10.0`.
-- Legacy et porté : catalogue affiché, CRUD fonctionnel (porté vérifié à la main après la migration).
-- Porté : le tableau du catalogue s'affiche avec `@await Html.PartialAsync("CatalogTable", Model.Data)`.
-- Porté : `/api/files` renvoie la liste des marques en JSON ; `/Catalog/Index?pageSize=0`
-  renvoie une 400 ; `/items/1/pic` renvoie une 404.
-- Affichage vérifié sur plusieurs tailles d'écran, legacy et porté, après correction de
-  `.esh-header-title` (`font-size: clamp(2rem, 4vw, 4rem)`). Un rechargement forcé
-  du navigateur (Ctrl+F5) est nécessaire pour voir un CSS modifié.
+Le journal complet (en français) est dans [eShopLegacyMVCSolution/docs/JOURNAL.fr.md](eShopLegacyMVCSolution/docs/JOURNAL.fr.md).
 
+## English
 
-## Limites connues
+Modernization of an ASP.NET MVC 5 app (.NET Framework 4.8) to ASP.NET Core on **.NET 10**, with tests as a safety net. Personal project based on [dotnet-architecture/eShopModernizing](https://github.com/dotnet-architecture/eShopModernizing) (MIT license). Only the `eShopLegacyMVCSolution` solution is included.
 
+### What it demonstrates
 
-- L'upload d'image n'est pas offert par conception (« Uploading images not allowed for this version »).
-- Le chemin EF Core / SQL Server n'est testé que sur SQLite en mémoire, pas sur SQL Server.
-- `Name` est limité à 50 caractères en base mais n'est pas validé dans le formulaire.
-- `PictureFileName` est stocké mais n'est pas utilisé pour construire `PictureUri`.
-- `eShopLegacy.Utilities` utilise `BinaryFormatter` : il fonctionne sur .NET Framework mais
-  n'est plus pris en charge depuis .NET 9. Seul le legacy s'en sert.
+- Characterization tests on the legacy app, then migration to net10.0.
+- A catalog API, `GET /api/catalog`, with keyset (cursor) pagination and an OpenAPI 3.1 contract: [documentation](eShopLegacyMVCSolution/docs/catalog-api.md) (in French).
+- Unit and integration tests, including a pagination test against a real SQL Server via Testcontainers.
+- A GitHub Actions CI that builds and tests on every pull request.
 
+### Run it
 
-## Parcours réalisé
+```powershell
+cd eShopLegacyMVCSolution
+dotnet run --project eShopPorted
+dotnet test eShopPorted.Tests
+```
 
+The SQL Server integration tests require Docker.
 
-1. Dépôt personnel avec historique propre.
-2. Baseline de tests (tests de caractérisation du catalogue, mock et EF Core).
-3. Compréhension du parcours catalogue de bout en bout, tests du contrôleur.
-4. Correction ciblée : entrées invalides du catalogue.
-5. Nettoyage des dépendances MVC 5 et de `BinaryFormatter` dans `eShopPorted`.
-6. Migration d'`eShopPorted` vers net10.0.
+### Key decisions
 
-Périmètre fermé : Docker, cloud et CI/CD sont hors périmètre.
+- **Cursor pagination instead of offset:** no duplicates or gaps when data changes between pages.
+- **Testcontainers instead of SQLite:** real SQL Server behavior is tested, not an approximation.
+- **net10.0 instead of net8.0:** .NET 8 went out of support in November 2026.
 
-
-## Versions
-
-État de départ :
-
-| Projet | Cible | Points clés |
-|---|---|---|
-| eShopLegacy.Utilities | .NET Framework 4.8 | Projet classique, sans paquet NuGet |
-| src/eShopLegacyMVC | .NET Framework 4.8 | MVC 5, Web API 2, EF 6, Autofac |
-| eShopPorted | net48 (projet SDK) | ASP.NET Core 2.2.0, EF Core 2.2.6, Autofac 4.9.1 |
-
-Aucun projet de tests n'existait dans le dépôt d'origine.
-
-État actuel :
-
-| Projet | Cible | Points clés |
-|---|---|---|
-| eShopLegacy.Utilities | netstandard2.0 | Projet au format SDK |
-| src/eShopLegacyMVC | .NET Framework 4.8 | Inchangé |
-| eShopPorted | net10.0 | ASP.NET Core, EF Core 10, Autofac via `AutofacServiceProviderFactory`, `Program.cs` minimal |
-| eShopPorted.Tests | net10.0 | xunit, EF Core SQLite |
-
-
-## Constats de caractérisation (tests `eShopPorted.Tests`)
-
-
-L'application tourne par défaut avec `UseMockData = true` : le service EF (`CatalogService`)
-n'est pas exercé en usage normal. Les tests exécutent un même contrat sur les deux
-implémentations (mock et EF Core avec SQLite en mémoire).
-
-
-| Constat | Mock | EF Core | Traitement |
-|---|---|---|---|
-| `FindCatalogItem` charge marque et type | Non (seulement après une pagination) | Oui | Documenté, non corrigé |
-| `RemoveCatalogItem(null)` | Ignoré | `ArgumentNullException` | Le contrôleur ne l'appelle plus avec `null` |
-| `PaginatedItemsViewModel` avec `pageSize = 0` | `DivideByZeroException` (ViewModel commun) | idem | Le contrôleur renvoie une 400 |
-
-
-## Comment fonctionne le catalogue (eShopPorted)
-
-
-Requête HTTP → `CatalogController` → `ICatalogService` → source de données → vue.
-
-
-- `CatalogController` : reçoit la requête, appelle le service, renvoie vue, redirection,
-  400 ou 404. Il construit `PictureUri` (`/Pics/{Id}.png`).
-- `ICatalogService` : contrat (lecture paginée, recherche, création, modification, suppression).
-  Deux implémentations choisies par `ApplicationModule` (Autofac) selon `UseMockData` :
-  `CatalogServiceMock` (liste en mémoire, instance unique) et `CatalogService` (EF Core,
-  une instance par requête).
-- Les données de départ viennent de `PreconfiguredData`, aussi utilisées par `HasData` (EF).
-- `PaginatedItemsViewModel` transporte la page vers la vue.
-- Réglage actuel : `UseMockData = true` dans `appsettings.json`.
-
-
-## Journal des décisions
-
-
-- **Historique propre.** Les autres solutions Microsoft du dépôt d'origine contenaient des clés
-  Azure et GitHub a bloqué le push. L'historique publié est limité à `eShopLegacyMVCSolution`.
-- **SQLite en mémoire pour les tests EF.** Le fournisseur EF InMemory a donné un faux échec ;
-  SQLite se comporte comme une vraie base relationnelle.
-- **Pagination invalide → 400.** Cohérent avec le contrôleur (id manquant → 400) et sans
-  correction silencieuse des paramètres.
-- **Suppression d'un id inconnu → redirection vers `Index`.** Même comportement que le mock ;
-  la suppression reste sans effet néfaste si on la répète.
-- **Méthode « rouge puis vert ».** Chaque correction est précédée d'un test qui échoue et
-  décrit le comportement voulu.
-- **`PicController` supprimé.** Écrit pour MVC 5, jamais routé par ASP.NET Core
-  (`/items/1/pic` renvoie 404), non référencé.
-- **`FilesController` en JSON.** `BinaryFormatter` n'est plus pris en charge depuis .NET 9.
-- **`eShopLegacy.Utilities` en netstandard2.0.** La bibliothèque est partagée avec le legacy (net48) ;
-  un projet moderne ne peut pas référencer un projet net48.
-- **Cible net10.0 plutôt que net8.0.** .NET 8 est hors support depuis novembre 2026.
-- **Migration sur une branche.** `main` est resté fonctionnel pendant la migration.
-- **`Startup` remplacé par un `Program.cs` minimal.** `StartTime` est déplacé dans `AppInfo`
-  et initialisé au démarrage : une propriété statique n'est initialisée qu'au premier accès.
+The detailed engineering log (French) is in [eShopLegacyMVCSolution/docs/JOURNAL.fr.md](eShopLegacyMVCSolution/docs/JOURNAL.fr.md).
