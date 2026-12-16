@@ -1,112 +1,56 @@
-\# API Catalogue
+# API Catalogue
 
-
-
-\## GET /api/catalog
-
-
+## GET /api/catalog
 
 Retourne une page d'articles du catalogue, triés par identifiant croissant, avec une pagination par curseur (keyset).
 
-
-
 | Paramètre | Type | Défaut | Description |
-
 |-----------|------|--------|-------------|
+| `cursor` | string | aucun | Jeton opaque `nextCursor` de la page précédente. Absent pour la première page. |
+| `limit` | entier | 10 | Nombre d'articles par page, de 1 à 100. |
 
-| `cursor`  | string | aucun | Jeton opaque `nextCursor` de la page précédente. Absent pour la première page. |
-
-| `limit`   | entier | 10 | Nombre d'articles par page, de 1 à 100. |
-
-
-
-\### Réponse 200
-
-
+### Réponse 200
 
 ```json
-
 {
-
-&#x20; "items": \[
-
-&#x20;   {
-
-&#x20;     "id": 1,
-
-&#x20;     "name": ".NET Bot Black Hoodie",
-
-&#x20;     "description": ".NET Bot Black Hoodie",
-
-&#x20;     "price": 19.5,
-
-&#x20;     "pictureUri": "/Pics/1.png",
-
-&#x20;     "catalogTypeId": 2,
-
-&#x20;     "catalogBrandId": 2,
-
-&#x20;     "availableStock": 100
-
-&#x20;   }
-
-&#x20; ],
-
-&#x20; "nextCursor": "eyJpZCI6M30"
-
+  "items": [
+    {
+      "id": 1,
+      "name": ".NET Bot Black Hoodie",
+      "description": ".NET Bot Black Hoodie",
+      "price": 19.5,
+      "pictureUri": "/Pics/1.png",
+      "catalogTypeId": 2,
+      "catalogBrandId": 2,
+      "availableStock": 100
+    }
+  ],
+  "nextCursor": "eyJpZCI6M30"
 }
-
 ```
 
+`nextCursor` vaut `null` sur la dernière page. `pictureUri` est un chemin relatif à l'hôte.
 
+### Réponses 400 (`application/problem+json`)
 
-`nextCursor` vaut `null` sur la dernière page. `pictureUri` est un chemin relatif à l'hôte, construit à partir du nom de fichier de l'image.
+- `Invalid limit` : `limit` hors de l'intervalle 1 à 100.
+- `Invalid cursor` : curseur mal formé ; repartir de la première page.
 
-
-
-\### Réponses 400 (`application/problem+json`)
-
-
-
-\- `Invalid limit` : `limit` hors de l'intervalle 1 à 100.
-
-\- `Invalid cursor` : curseur mal formé ; il faut repartir de la première page.
-
-
-
-\### Exemple
-
-
+### Exemple
 
 ```powershell
-
 curl.exe -s "https://localhost:5001/api/catalog?limit=3"
-
-curl.exe -s "https://localhost:5001/api/catalog?limit=3\&cursor=eyJpZCI6M30"
-
+curl.exe -s "https://localhost:5001/api/catalog?limit=3&cursor=eyJpZCI6M30"
 ```
 
+## Contrat OpenAPI
 
+En environnement Development, le document OpenAPI 3.1 est disponible à `/openapi/v1.json`.
 
-\## Contrat OpenAPI
-
-
-
-En environnement Development, le document est disponible à `/openapi/v1.json`.
-
-
-
-\## Tests
-
-
+## Tests
 
 ```powershell
-
 dotnet test eShopPorted.Tests
-
 ```
 
-
-
-La suite couvre le curseur, le mapper, le contrôleur et l'API de bout en bout (`WebApplicationFactory`, données simulées).
-
+Couverture : curseur, mapper, contrôleur, API de bout en bout (`WebApplicationFactory`) et pagination sur un vrai SQL Server (Testcontainers, nécessite Docker).

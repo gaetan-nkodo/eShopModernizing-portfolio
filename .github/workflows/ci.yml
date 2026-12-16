@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TEST_PROJECT: eShopLegacyMVCSolution/eShopPorted.Tests/eShopPorted.Tests.csproj
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - run: dotnet restore $TEST_PROJECT
+      - run: dotnet build $TEST_PROJECT --configuration Release --no-restore
+      - run: dotnet test $TEST_PROJECT --configuration Release --no-build
